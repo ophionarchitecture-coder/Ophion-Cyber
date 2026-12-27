@@ -106,10 +106,11 @@ def login(payload: LoginIn, request: Request, response: Response, conn=Depends(g
         request_id=request.state.request_id,
         ip=ip,
     )
-    result = user_payload(conn, row["id"])
+    result = user_payload(conn, row["id"]) or {}
+    result["csrf_token"] = csrf_token
     conn.commit()
     set_auth_cookies(response, session_token, csrf_token)
-    return result or {}
+    return result
 
 
 @router.post("/logout")
@@ -232,7 +233,8 @@ def accept_invitation(payload: AcceptInvitationIn, request: Request, response: R
         kind="success",
         link="/app",
     )
-    result = user_payload(conn, user_id)
+    result = user_payload(conn, user_id) or {}
+    result["csrf_token"] = csrf_token
     conn.commit()
     set_auth_cookies(response, session_token, csrf_token)
-    return result or {}
+    return result

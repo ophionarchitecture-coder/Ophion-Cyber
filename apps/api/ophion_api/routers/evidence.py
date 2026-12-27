@@ -41,6 +41,10 @@ QUARANTINE_NOTE = (
     "Uploaded files stay quarantined. Malware scanning is not connected and files are never rendered, "
     "executed, or available for download in this alpha."
 )
+EVIDENCE_DISABLED_NOTE = (
+    "Evidence uploads are disabled in this deployment until durable, secure storage is configured. "
+    "Existing metadata may be visible, but no new files can be stored."
+)
 
 
 def _safe_filename(raw: str | None) -> str:
@@ -77,6 +81,8 @@ def _evidence_detail(conn, row) -> dict[str, Any]:
             "allowed_extensions": sorted(ALLOWED_EXTENSIONS.keys()),
             "scan_status": "not_available",
             "download_available": False,
+            "storage_enabled": bool(settings.evidence_storage_enabled),
+            "storage_note": QUARANTINE_NOTE if settings.evidence_storage_enabled else EVIDENCE_DISABLED_NOTE,
         },
         "evaluation": {
             "status": "not_evaluated",
@@ -277,6 +283,13 @@ async def upload_evidence_file(
     user: CurrentUser = Depends(get_current_user),
     conn=Depends(get_db),
 ) -> dict:
+    if not settings.evidence_storage_enabled:
+        raise ProblemError(
+            503,
+            "Evidence storage unavailable",
+            "Evidence uploads are disabled in this deployment until durable, secure storage is configured. No file was stored.",
+            code="evidence_storage_unavailable",
+        )
     row = _load_owned_evidence(conn, evidence_id, user, request)
     _require_draft(row)
     count = conn.execute("SELECT COUNT(*) AS c FROM evidence_files WHERE submission_id = ?", (evidence_id,)).fetchone()["c"]

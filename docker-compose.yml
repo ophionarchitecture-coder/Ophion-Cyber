@@ -1,17 +1,24 @@
-services:
+﻿services:
   api:
     build:
       context: .
       dockerfile: Dockerfile.api
     environment:
-      OPHION_ENV: production
+      OPHION_ENV: development
       OPHION_DATABASE_PATH: /data/ophion.db
       OPHION_EVIDENCE_DIR: /data/evidence
+      OPHION_EVIDENCE_STORAGE_ENABLED: "false"
       OPHION_ALLOWED_ORIGINS: http://localhost:3000
+      OPHION_WEB_ORIGIN: http://localhost:3000
       OPHION_COOKIE_SECURE: "false"
+      OPHION_CROSS_ORIGIN_COOKIES: "false"
       OPHION_SEED_CATALOG: "true"
       OPHION_LAB_RUNNER: disabled
       OPHION_LAB_RUNNER_VERIFIED: "false"
+      OPHION_AI_PROVIDER: disabled
+      # For one-time bootstrap only (set locally, then remove):
+      # OPHION_BOOTSTRAP_ADMIN_EMAIL: admin@example.com
+      # OPHION_BOOTSTRAP_ADMIN_PASSWORD: "UseAStrongPassword123!"
     volumes:
       - ophion_data:/data
     ports:
@@ -21,10 +28,10 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.web
-    environment:
-      OPHION_API_ORIGIN: http://api:8000
+      args:
+        NEXT_PUBLIC_API_BASE_URL: http://localhost:8000
     ports:
-      - "3000:3000"
+      - "3000:80"
     depends_on:
       - api
 

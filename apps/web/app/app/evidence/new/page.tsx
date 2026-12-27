@@ -15,7 +15,7 @@ export default function NewEvidence() {
   useEffect(()=>{ api<any>("/api/v1/challenges").then(d=>setChallenges(d.items||[])).catch(()=>{}); },[]);
   async function submit(e:React.FormEvent) {
     e.preventDefault(); setBusy(true); setErr(null);
-    try { const r = await api<any>("/api/v1/evidence", {method:"POST", body: JSON.stringify({title, summary, challenge_id: challengeId || null})}); router.push(`/app/evidence/${r.id}`); }
+    try { const r = await api<any>("/api/v1/evidence", {method:"POST", body: JSON.stringify({title, summary, challenge_id: challengeId || null})}); router.push(`/app/evidence/detail?id=${r.id}`); }
     catch(e:any){ setErr(e?.detail || "Could not create evidence."); setBusy(false); }
   }
   return (

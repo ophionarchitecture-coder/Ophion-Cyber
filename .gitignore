@@ -1,4 +1,4 @@
-.venv/
+﻿.venv/
 var/
 __pycache__/
 .pytest_cache/
@@ -12,3 +12,8 @@ node_modules/
 apps/api/.venv/
 _fix.py
 apps/api/scripts_fetch_metadata.py
+
+*.tsbuildinfo
+apps/web/tsconfig.tsbuildinfo
+apps/web/out/
+out/

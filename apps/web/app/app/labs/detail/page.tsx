@@ -1,13 +1,14 @@
 "use client";
+import { Suspense } from "react";
 import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ExternalLink, Play, Square, AlertTriangle, Clock, ShieldCheck } from "lucide-react";
 import { api, fmtDate, statusTone } from "@/lib/api";
 
-export default function LabDetailPage() {
-  const params = useParams<{ slug: string }>();
-  const slug = params?.slug as string;
+function LabDetailPageInner() {
+  const params = useSearchParams();
+  const slug = params.get('slug') || '';
   const [app, setApp] = useState<any>(null);
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -140,4 +141,9 @@ export default function LabDetailPage() {
       </div>
     </div>
   );
+}
+
+
+export default function LabDetailPage() {
+  return <Suspense fallback={<div className="p-6 text-muted">Loading...</div>}><LabDetailPageInner /></Suspense>;
 }

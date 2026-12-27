@@ -382,7 +382,7 @@ def create_invitation(payload: InvitationCreateIn, request: Request, actor: Curr
     for old in pending:
         conn.execute("UPDATE invitations SET revoked_at = ? WHERE id = ?", (now.isoformat(), old["id"]))
     token, invitation = issue_invitation(conn, email, payload.platform_role, payload.team_id, actor.id)
-    invite_path = f"/invite/{token}"
+    invite_path = f"/invite?token={token}"
     expire_iso = invitation["expires_at"]
     write_audit(
         conn, "admin.invitation_created", actor_id=actor.id, actor_email=actor.email, target_type="invitation", target_id=invitation["id"],

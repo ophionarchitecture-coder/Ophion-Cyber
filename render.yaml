@@ -1,14 +1,20 @@
-services:
+﻿services:
+  # FREE TIER ONLY. No persistent disk. No paid services.
+  # Database: Turso/libSQL (external free tier) configured via env vars.
   - type: web
     name: ophion-api
     runtime: python
+    plan: free
     rootDir: apps/api
     buildCommand: pip install -r requirements.txt
     startCommand: python -m uvicorn ophion_api.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/health
     envVars:
       - key: OPHION_ENV
         value: production
       - key: OPHION_COOKIE_SECURE
+        value: "true"
+      - key: OPHION_CROSS_ORIGIN_COOKIES
         value: "true"
       - key: OPHION_SEED_CATALOG
         value: "true"
@@ -16,23 +22,31 @@ services:
         value: disabled
       - key: OPHION_LAB_RUNNER_VERIFIED
         value: "false"
+      - key: OPHION_AI_PROVIDER
+        value: disabled
+      - key: OPHION_EVIDENCE_STORAGE_ENABLED
+        value: "false" 
       - key: OPHION_ALLOWED_ORIGINS
         sync: false
-      - key: OPHION_DATABASE_PATH
-        value: /var/data/ophion.db
-      - key: OPHION_EVIDENCE_DIR
-        value: /var/data/evidence
-    disk:
-      name: ophion-data
-      mountPath: /var/data
-      sizeGB: 1
+      - key: OPHION_WEB_ORIGIN
+        sync: false
+      - key: OPHION_DATABASE_URL
+        sync: false
+      - key: OPHION_DATABASE_AUTH_TOKEN
+        sync: false
+      - key: OPHION_BOOTSTRAP_ADMIN_EMAIL
+        sync: false
+      - key: OPHION_BOOTSTRAP_ADMIN_PASSWORD
+        sync: false
+      - key: OPHION_BOOTSTRAP_ADMIN_NAME
+        sync: false
 
   - type: web
     name: ophion-web
-    runtime: node
+    runtime: static
     rootDir: apps/web
     buildCommand: npm install && npm run build
-    startCommand: npm run start -- -p $PORT
+    staticPublishPath: out
     envVars:
-      - key: OPHION_API_ORIGIN
+      - key: NEXT_PUBLIC_API_BASE_URL
         sync: false

@@ -205,7 +205,11 @@ def invite_and_accept(
     )
     assert response.status_code == 201, response.text
     invite = response.json()
-    token = invite["invite_path"].rsplit("/", 1)[-1]
+    invite_path = invite["invite_path"]
+    if "token=" in invite_path:
+        token = invite_path.split("token=", 1)[1].split("&", 1)[0]
+    else:
+        token = invite_path.rsplit("/", 1)[-1]
     invitee = new_client()
     preview = invitee.get(f"/api/v1/auth/invitation/{token}")
     assert preview.status_code == 200, preview.text

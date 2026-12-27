@@ -242,7 +242,8 @@ def test_invitation_only_registration_flow(admin):
     )
     assert invite.status_code == 201, invite.text
     payload = invite.json()
-    token = payload["invite_path"].rsplit("/", 1)[-1]
+    invite_path = payload["invite_path"]
+    token = invite_path.split("token=", 1)[1].split("&", 1)[0] if "token=" in invite_path else invite_path.rsplit("/", 1)[-1]
     assert payload["invite_url"] == "http://localhost:3000" + payload["invite_path"]
     stored = db_one("SELECT * FROM invitations WHERE id = ?", (payload["invitation"]["id"],))
     assert stored["email"] == "new.analyst@ophion.test"
@@ -310,7 +311,7 @@ def test_invitation_only_registration_flow(admin):
 def test_revoked_invitation_cannot_be_used_or_accepted(admin):
     team_id = db_scalar("SELECT id FROM teams LIMIT 1")
     created = admin.post("/api/v1/admin/invitations", json={"email": "temp@ophion.test", "platform_role": "learner", "team_id": team_id})
-    token = created.json()["invite_path"].rsplit("/", 1)[-1]
+    token = (lambda p: p.split("token=", 1)[1].split("&", 1)[0] if "token=" in p else p.rsplit("/", 1)[-1])(created.json()["invite_path"])
     inv_id = created.json()["invitation"]["id"]
     revoked = admin.post(f"/api/v1/admin/invitations/{inv_id}/revoke")
     assert revoked.status_code == 200
@@ -325,9 +326,10 @@ def test_revoked_invitation_cannot_be_used_or_accepted(admin):
 
 def test_accept_invitation_requires_csrf(admin):
     team_id = db_scalar("SELECT id FROM teams LIMIT 1")
-    token = admin.post(
+    invite_path = admin.post(
         "/api/v1/admin/invitations", json={"email": "nocsrf@ophion.test", "platform_role": "learner", "team_id": team_id}
-    ).json()["invite_path"].rsplit("/", 1)[-1]
+    ).json()["invite_path"]
+    token = invite_path.split("token=", 1)[1].split("&", 1)[0] if "token=" in invite_path else invite_path.rsplit("/", 1)[-1]
     raw = TestClient(app)
     response = raw.post(
         "/api/v1/auth/accept-invitation",

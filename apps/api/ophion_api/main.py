@@ -50,7 +50,14 @@ async def lifespan(_: FastAPI):
     applied = initialize_database()
     if applied:
         logger.info("Applied migrations: %s", ", ".join(applied))
-    logger.info("OPHION API ready (env=%s, db=%s)", settings.environment, settings.database_path.name)
+    db_label = settings.database_url[:40] + '...' if settings.database_url else settings.database_path.name
+    logger.info("OPHION API ready (env=%s, db=%s)", settings.environment, db_label)
+    try:
+        result = bootstrap_from_env()
+        if result:
+            logger.info("Bootstrap result: %s", result.get('status'))
+    except Exception:
+        logger.exception("Bootstrap from env failed")
     yield
 
 

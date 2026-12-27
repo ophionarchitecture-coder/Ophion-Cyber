@@ -1,12 +1,9 @@
-import type { NextConfig } from "next";
-
-const apiOrigin = process.env.OPHION_API_ORIGIN || "http://127.0.0.1:8000";
+﻿import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  output: "standalone",
-  async rewrites() {
-    return [{ source: "/api/:path*", destination: `${apiOrigin}/api/:path*` }];
-  },
+  output: "export",
+  images: { unoptimized: true },
+  trailingSlash: true,
 };
 
 export default nextConfig;

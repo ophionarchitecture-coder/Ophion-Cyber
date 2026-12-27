@@ -111,8 +111,8 @@ def set_csrf_cookie(response: Response, token: str) -> None:
         key=settings.csrf_cookie,
         value=token,
         httponly=False,
-        secure=settings.cookie_secure,
-        samesite="lax",
+        secure=settings.effective_cookie_secure,
+        samesite=settings.cookie_samesite_value,
         max_age=SESSION_COOKIE_MAX_AGE,
         path="/",
     )
@@ -127,8 +127,8 @@ def set_auth_cookies(response: Response, session_token: str, csrf_token: str) ->
         key=settings.session_cookie,
         value=session_token,
         httponly=True,
-        secure=settings.cookie_secure,
-        samesite="lax",
+        secure=settings.effective_cookie_secure,
+        samesite=settings.cookie_samesite_value,
         max_age=SESSION_COOKIE_MAX_AGE,
         path="/",
     )
@@ -136,16 +136,16 @@ def set_auth_cookies(response: Response, session_token: str, csrf_token: str) ->
         key=settings.csrf_cookie,
         value=csrf_token,
         httponly=False,
-        secure=settings.cookie_secure,
-        samesite="lax",
+        secure=settings.effective_cookie_secure,
+        samesite=settings.cookie_samesite_value,
         max_age=SESSION_COOKIE_MAX_AGE,
         path="/",
     )
 
 
 def clear_auth_cookies(response: Response) -> None:
-    response.delete_cookie(settings.session_cookie, path="/")
-    response.delete_cookie(settings.csrf_cookie, path="/")
+    response.delete_cookie(settings.session_cookie, path="/", secure=settings.effective_cookie_secure, samesite=settings.cookie_samesite_value)
+    response.delete_cookie(settings.csrf_cookie, path="/", secure=settings.effective_cookie_secure, samesite=settings.cookie_samesite_value)
 
 
 def find_session(conn, session_token: str) -> dict[str, Any] | None:
@@ -254,8 +254,8 @@ def write_csrf_cookie_if_missing(request: Request, response: Response) -> str | 
         key=settings.csrf_cookie,
         value=token,
         httponly=False,
-        secure=settings.cookie_secure,
-        samesite="lax",
+        secure=settings.effective_cookie_secure,
+        samesite=settings.cookie_samesite_value,
         max_age=SESSION_COOKIE_MAX_AGE,
         path="/",
     )

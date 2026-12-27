@@ -35,6 +35,72 @@ def cmd_seed(_: argparse.Namespace) -> int:
     return 0
 
 
+def bootstrap_from_env() -> dict | None:
+    """Secure one-time bootstrap: create initial security_admin when explicitly configured.
+
+    Requires OPHION_BOOTSTRAP_ADMIN_EMAIL and OPHION_BOOTSTRAP_ADMIN_PASSWORD.
+    No default credentials. Idempotent if the account already exists.
+    """
+    email = normalize_email(settings.bootstrap_admin_email)
+    password = settings.bootstrap_admin_password
+    name = (settings.bootstrap_admin_name or "OPHION Admin").strip()
+    if not email and not password:
+        return None
+    if not email or not password:
+        print("Bootstrap skipped: both OPHION_BOOTSTRAP_ADMIN_EMAIL and OPHION_BOOTSTRAP_ADMIN_PASSWORD are required.", file=sys.stderr)
+        return {"status": "skipped", "reason": "incomplete_config"}
+    if not validate_email(email):
+        print("Bootstrap skipped: OPHION_BOOTSTRAP_ADMIN_EMAIL is invalid.", file=sys.stderr)
+        return {"status": "skipped", "reason": "invalid_email"}
+    errors = validate_password(password)
+    if errors:
+        print("Bootstrap skipped: OPHION_BOOTSTRAP_ADMIN_PASSWORD does not meet password policy.", file=sys.stderr)
+        for msg in errors:
+            print(f" - {msg}", file=sys.stderr)
+        return {"status": "skipped", "reason": "weak_password"}
+    conn = connect()
+    try:
+        apply_migrations(conn)
+        if settings.seed_demo_catalog:
+            seed_catalog(conn)
+        existing = conn.execute("SELECT id, email, platform_role FROM users WHERE email = ?", (email,)).fetchone()
+        if existing:
+            print(f"Bootstrap: admin account already exists for {email}; no changes made.")
+            return {"status": "exists", "email": email}
+        # Only auto-bootstrap when there is no security_admin yet, or when explicitly creating this account.
+        existing_admin = conn.execute("SELECT id FROM users WHERE platform_role = 'security_admin' LIMIT 1").fetchone()
+        # If an admin already exists, still allow creating this explicitly configured account (idempotent by email above).
+        existing_team = conn.execute("SELECT id, name FROM teams ORDER BY created_at ASC LIMIT 1").fetchone()
+        now = now_iso()
+        if existing_team:
+            team_id = existing_team["id"]
+        else:
+            team_id = secrets.token_hex(10)
+            conn.execute(
+                "INSERT INTO teams (id, name, slug, description, created_by, created_at) VALUES (?, ?, 'ophion-core', ?, NULL, ?)",
+                (team_id, "OPHION Core", "Internal team workspace for the OPHION alpha.", now),
+            )
+        user_id = secrets.token_hex(12)
+        conn.execute(
+            """
+            INSERT INTO users (id, email, password_hash, full_name, headline, bio, location, profile_visibility,
+              platform_role, status, created_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, '', '', 'team', 'security_admin', 'active', ?, ?)
+            """,
+            (user_id, email, hash_password(password), name, "Security Administrator", now, now),
+        )
+        conn.execute(
+            "INSERT INTO team_members (team_id, user_id, team_role, joined_at) VALUES (?, ?, 'owner', ?)",
+            (team_id, user_id, now),
+        )
+        conn.execute("UPDATE teams SET created_by = ? WHERE id = ? AND created_by IS NULL", (user_id, team_id))
+        conn.commit()
+        print(f"Bootstrap: security_admin account created for {email}. Remove OPHION_BOOTSTRAP_ADMIN_* env vars after confirming sign-in.")
+        return {"status": "created", "email": email, "user_id": user_id}
+    finally:
+        conn.close()
+
+
 def cmd_bootstrap(args: argparse.Namespace) -> int:
     email = normalize_email(args.email)
     if not validate_email(email):

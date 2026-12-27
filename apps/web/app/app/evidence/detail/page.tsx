@@ -1,10 +1,12 @@
 "use client";
+import { Suspense } from "react";
 import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { api, fmtDate, statusTone } from "@/lib/api";
 
-export default function EvidenceDetail() {
-  const { id } = useParams<{id:string}>();
+function EvidenceDetailInner() {
+  const sp = useSearchParams();
+  const id = sp.get('id') || '';
   const [e, setE] = useState<any>(null);
   const [err, setErr] = useState<string|null>(null);
   const [busy, setBusy] = useState(false);
@@ -43,4 +45,9 @@ export default function EvidenceDetail() {
       </div>
     </div>
   );
+}
+
+
+export default function EvidenceDetail() {
+  return <Suspense fallback={<div className="p-6 text-muted">Loading...</div>}><EvidenceDetailInner /></Suspense>;
 }

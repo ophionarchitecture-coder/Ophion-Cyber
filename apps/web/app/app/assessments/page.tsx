@@ -12,7 +12,7 @@ export default function AssessmentsPage() {
       <div><div className="pill mb-3">Assessments</div><h1 className="font-display text-4xl font-semibold">Prove what you know.</h1><p className="mt-2 text-muted">Server-graded assessments. Answers are never exposed before submission.</p></div>
       <div className="grid gap-4 md:grid-cols-2">
         {(data.items||[]).map((a:any)=>(
-          <Link key={a.id} href={`/app/assessments/${a.slug}`} className="card-hover p-6 block">
+          <Link key={a.id} href={`/app/assessments/detail?slug=${a.slug}`} className="card-hover p-6 block">
             <div className="flex items-center justify-between gap-3"><div className="font-display text-xl">{a.title}</div><span className="pill">{a.difficulty}</span></div>
             <p className="mt-2 text-sm text-muted leading-7">{a.summary}</p>
             <div className="mt-4 flex flex-wrap gap-2 text-xs"><span className="pill">{a.specialization_name}</span><span className="pill">{a.question_count} questions</span><span className="pill">{a.duration_minutes} min</span></div>

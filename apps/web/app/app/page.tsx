@@ -92,7 +92,7 @@ export default function Dashboard() {
         </div>
         <div className="grid gap-4 md:grid-cols-3">
           {apps.map((app: any) => (
-            <Link key={app.id} href={`/app/labs/${app.slug}`} className="card-hover p-5 block">
+            <Link key={app.id} href={`/app/labs/detail?slug=${app.slug}`} className="card-hover p-5 block">
               <div className="flex items-center justify-between gap-3">
                 <div className="font-medium">{app.name}</div>
                 <span className={`pill ${statusTone(app.launch_available ? "available" : "unavailable")}`}>{app.launch_available ? "Available" : "Unavailable"}</span>
@@ -110,7 +110,7 @@ export default function Dashboard() {
           <div className="space-y-3">
             {(overview.recent_results || []).length === 0 && <div className="text-sm text-muted">No submitted assessments yet.</div>}
             {(overview.recent_results || []).map((r: any) => (
-              <Link key={r.id} href={`/app/results/${r.id}`} className="flex items-center justify-between rounded-md border border-line px-4 py-3 hover:border-accent/30">
+              <Link key={r.id} href={`/app/results/detail?id=${r.id}`} className="flex items-center justify-between rounded-md border border-line px-4 py-3 hover:border-accent/30">
                 <div><div className="text-sm font-medium">{r.assessment_title}</div><div className="text-xs text-muted mt-1">{r.specialization_name}</div></div>
                 <div className={`text-sm font-medium ${r.passed ? "text-accent" : "text-warn"}`}>{r.percent}% {r.passed ? "Passed" : "Not passed"}</div>
               </Link>
@@ -122,7 +122,7 @@ export default function Dashboard() {
           <div className="space-y-3">
             {(overview.recent_evidence || []).length === 0 && <div className="text-sm text-muted">No evidence yet. Open a challenge and submit your work.</div>}
             {(overview.recent_evidence || []).map((e: any) => (
-              <Link key={e.id} href={`/app/evidence/${e.id}`} className="flex items-center justify-between rounded-md border border-line px-4 py-3 hover:border-accent/30">
+              <Link key={e.id} href={`/app/evidence/detail?id=${e.id}`} className="flex items-center justify-between rounded-md border border-line px-4 py-3 hover:border-accent/30">
                 <div><div className="text-sm font-medium">{e.title}</div><div className="text-xs text-muted mt-1">{e.challenge_title || "General evidence"}</div></div>
                 <span className={`pill ${statusTone(e.status)}`}>{e.status}</span>
               </Link>

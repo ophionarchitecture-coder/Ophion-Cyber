@@ -1,10 +1,12 @@
 "use client";
+import { Suspense } from "react";
 import { useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { api } from "@/lib/api";
 
-export default function AssessmentDetail() {
-  const { slug } = useParams<{slug:string}>();
+function AssessmentDetailInner() {
+  const sp = useSearchParams();
+  const slug = sp.get('slug') || '';
   const router = useRouter();
   const [a, setA] = useState<any>(null);
   const [err, setErr] = useState<string|null>(null);
@@ -13,7 +15,7 @@ export default function AssessmentDetail() {
   useEffect(()=>{ load(); },[slug]);
   async function start(){
     setBusy(true);
-    try { const r = await api<any>(`/api/v1/assessments/${slug}/attempts`, {method:"POST"}); router.push(`/app/assessments/attempt/${r.attempt.id}`); }
+    try { const r = await api<any>(`/api/v1/assessments/${slug}/attempts`, {method:"POST"}); router.push(`/app/assessments/take?id=${r.attempt.id}`); }
     catch(e:any){ setErr(e?.detail||"Could not start attempt"); setBusy(false); }
   }
   if (err) return <div className="card p-6 text-danger">{err}</div>;
@@ -43,7 +45,7 @@ export default function AssessmentDetail() {
               <div><div className="font-medium">{at.status}</div><div className="text-muted text-xs mt-1">{at.started_at}</div></div>
               <div className="text-right">
                 <div>{at.status==="submitted" ? `${at.percent}% ${at.passed ? "Passed":"Not passed"}` : "In progress"}</div>
-                {at.status==="in_progress" ? <button className="text-accent underline mt-1" onClick={()=>router.push(`/app/assessments/attempt/${at.id}`)}>Resume</button> : <button className="text-accent underline mt-1" onClick={()=>router.push(`/app/results/${at.id}`)}>View result</button>}
+                {at.status==="in_progress" ? <button className="text-accent underline mt-1" onClick={()=>router.push(`/app/assessments/take?id=${at.id}`)}>Resume</button> : <button className="text-accent underline mt-1" onClick={()=>router.push(`/app/results/detail?id=${at.id}`)}>View result</button>}
               </div>
             </div>
           ))}
@@ -51,4 +53,9 @@ export default function AssessmentDetail() {
       </div>
     </div>
   );
+}
+
+
+export default function AssessmentDetail() {
+  return <Suspense fallback={<div className="p-6 text-muted">Loading...</div>}><AssessmentDetailInner /></Suspense>;
 }

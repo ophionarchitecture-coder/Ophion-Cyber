@@ -1,11 +1,13 @@
 "use client";
+import { Suspense } from "react";
 import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { api } from "@/lib/api";
 import Link from "next/link";
 
-export default function ResultDetail() {
-  const { id } = useParams<{id:string}>();
+function ResultDetailInner() {
+  const sp = useSearchParams();
+  const id = sp.get('id') || '';
   const [detail, setDetail] = useState<any>(null);
   useEffect(()=>{ api<any>(`/api/v1/assessment-attempts/${id}`).then(setDetail).catch(()=>{}); },[id]);
   if (!detail) return <div className="text-muted">Loading result...</div>;
@@ -29,4 +31,9 @@ export default function ResultDetail() {
       <Link href="/app/results" className="btn">Back to results</Link>
     </div>
   );
+}
+
+
+export default function ResultDetail() {
+  return <Suspense fallback={<div className="p-6 text-muted">Loading...</div>}><ResultDetailInner /></Suspense>;
 }

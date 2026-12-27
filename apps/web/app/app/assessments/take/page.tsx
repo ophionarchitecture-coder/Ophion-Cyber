@@ -1,10 +1,12 @@
 "use client";
+import { Suspense } from "react";
 import { useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { api } from "@/lib/api";
 
-export default function AttemptPage() {
-  const { id } = useParams<{id:string}>();
+function AttemptPageInner() {
+  const sp = useSearchParams();
+  const id = sp.get('id') || '';
   const router = useRouter();
   const [attempt, setAttempt] = useState<any>(null);
   const [answers, setAnswers] = useState<Record<string, number>>({});
@@ -12,13 +14,13 @@ export default function AttemptPage() {
   const [busy, setBusy] = useState(false);
   useEffect(()=>{ (async()=>{ try{
     const a = await api<any>(`/api/v1/assessment-attempts/${id}`);
-    if (a.status === "submitted") { router.replace(`/app/results/${id}`); return; }
+    if (a.status === "submitted") { router.replace(`/app/results/detail?id=${id}`); return; }
     setAttempt(a);
   } catch(e:any){ setErr(e?.detail||"Could not load attempt."); } })(); },[id, router]);
 
   async function submit() {
     setBusy(true); setErr(null);
-    try { await api(`/api/v1/assessment-attempts/${id}/submit`, { method:"POST", body: JSON.stringify({ answers }) }); router.push(`/app/results/${id}`); }
+    try { await api(`/api/v1/assessment-attempts/${id}/submit`, { method:"POST", body: JSON.stringify({ answers }) }); router.push(`/app/results/detail?id=${id}`); }
     catch(e:any){ setErr(e?.detail || (e?.errors?.[0]?.message) || "Submission failed. Answer every question."); setBusy(false); }
   }
   if (err && !attempt) return <div className="card p-6 text-danger">{err}</div>;
@@ -48,4 +50,9 @@ export default function AttemptPage() {
       </div>
     </div>
   );
+}
+
+
+export default function AttemptPage() {
+  return <Suspense fallback={<div className="p-6 text-muted">Loading...</div>}><AttemptPageInner /></Suspense>;
 }

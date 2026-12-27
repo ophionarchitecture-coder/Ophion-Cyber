@@ -1,11 +1,13 @@
 "use client";
+import { Suspense } from "react";
 import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { api } from "@/lib/api";
 
-export default function ChallengeDetail() {
-  const { slug } = useParams<{slug:string}>();
+function ChallengeDetailInner() {
+  const sp = useSearchParams();
+  const slug = sp.get('slug') || '';
   const [c, setC] = useState<any>(null);
   const [err, setErr] = useState<string|null>(null);
   useEffect(()=>{ api<any>(`/api/v1/challenges/${slug}`).then(setC).catch(e=>setErr(e?.detail||"Not found")); },[slug]);
@@ -26,8 +28,13 @@ export default function ChallengeDetail() {
       <div className="card p-6"><h2 className="font-display text-xl mb-3">Your evidence</h2>
         <p className="text-sm text-muted mb-4">Submit evidence for this challenge. Submissions are immutable after submit and are not auto-scored by opening a lab.</p>
         <Link href={`/app/evidence/new?challenge=${c.id}`} className="btn-primary">Submit evidence</Link>
-        <div className="mt-4 space-y-2">{(c.my_evidence||[]).map((e:any)=><Link key={e.id} href={`/app/evidence/${e.id}`} className="flex justify-between border border-line rounded-md px-4 py-3 text-sm hover:border-accent/30"><span>{e.title}</span><span className="text-muted">{e.status}</span></Link>)}</div>
+        <div className="mt-4 space-y-2">{(c.my_evidence||[]).map((e:any)=><Link key={e.id} href={`/app/evidence/detail?id=${e.id}`} className="flex justify-between border border-line rounded-md px-4 py-3 text-sm hover:border-accent/30"><span>{e.title}</span><span className="text-muted">{e.status}</span></Link>)}</div>
       </div>
     </div>
   );
+}
+
+
+export default function ChallengeDetail() {
+  return <Suspense fallback={<div className="p-6 text-muted">Loading...</div>}><ChallengeDetailInner /></Suspense>;
 }

@@ -488,7 +488,7 @@ def test_audit_log_is_paginated_filterable_append_only_and_tamper_evident(admin)
 def test_audit_never_contains_secrets(admin):
     team_id = admin.user["teams"][0]["team_id"]
     invite = admin.post("/api/v1/admin/invitations", json={"email": "secret@ophion.test", "platform_role": "learner", "team_id": team_id})
-    token = invite.json()["invite_path"].rsplit("/", 1)[-1]
+    token = (lambda p: p.split("token=", 1)[1].split("&", 1)[0] if "token=" in p else p.rsplit("/", 1)[-1])(invite.json()["invite_path"])
     password = "VeryConfidential#2026"
     invitee = new_client()
     assert invitee.post("/api/v1/auth/accept-invitation", json={"token": token, "full_name": "Sec Ret", "password": password}).status_code == 200
@@ -630,6 +630,6 @@ def test_invitations_admin_listing_and_replacement(admin):
     assert first_row["status"] == "revoked"
     assert second_row["status"] == "pending"
     assert "token_hash" not in json.dumps(listing)
-    old_token = first.json()["invite_path"].rsplit("/", 1)[-1]
+    old_token = (lambda p: p.split("token=", 1)[1].split("&", 1)[0] if "token=" in p else p.rsplit("/", 1)[-1])(first.json()["invite_path"])
     assert new_client().get(f"/api/v1/auth/invitation/{old_token}").status_code == 404
     assert admin.post("/api/v1/admin/invitations", json={"email": "repeat@ophion.test", "platform_role": "learner", "team_id": "missing-team"}).status_code == 422

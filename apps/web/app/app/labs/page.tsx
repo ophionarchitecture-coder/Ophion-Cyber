@@ -39,7 +39,7 @@ export default function LabsPage() {
               </div>
               <div className="flex gap-3 shrink-0">
                 <a href={app.upstream_repo_url} target="_blank" rel="noreferrer" className="btn">Source <ExternalLink size={14}/></a>
-                <Link href={`/app/labs/${app.slug}`} className="btn-primary">Open lab <ArrowRight size={15}/></Link>
+                <Link href={`/app/labs/detail?slug=${app.slug}`} className="btn-primary">Open lab <ArrowRight size={15}/></Link>
               </div>
             </div>
             <div className="mt-6 grid gap-4 border-t border-line pt-5 sm:grid-cols-2 xl:grid-cols-5 text-sm">
