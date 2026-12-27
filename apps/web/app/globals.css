@@ -1,0 +1,41 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #0a0d10;
+  --panel: #12181d;
+  --line: #26323d;
+  --text: #edf3f6;
+  --muted: #9aa8b3;
+  --accent: #c7f36a;
+  --font-sans: "Aptos", "Segoe UI", "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Aptos Display", "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", "Cascadia Mono", "Consolas", ui-monospace, monospace;
+}
+html, body { background: var(--bg); color: var(--text); min-height: 100%; }
+body { font-family: var(--font-sans); font-feature-settings: "ss01" 1, "cv01" 1; }
+.font-display { font-family: var(--font-display); }
+* { border-color: var(--line); }
+::selection { background: rgba(199,243,106,0.25); color: white; }
+a { color: inherit; text-decoration: none; }
+.grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+.glass { background: rgba(18,24,29,0.78); backdrop-filter: blur(10px); }
+.prose-muted p { color: var(--muted); }
+@layer components {
+  .btn { @apply inline-flex items-center gap-2 rounded-md px-4 py-2.5 text-sm font-medium transition border border-line hover:border-accent/50 hover:text-accent disabled:opacity-50 disabled:pointer-events-none; }
+  .btn-primary { @apply btn bg-accent text-black border-accent hover:bg-[#d7ff7a] hover:text-black; }
+  .btn-ghost { @apply btn border-transparent hover:border-line; }
+  .card { @apply rounded-xl border border-line bg-panel; }
+  .card-hover { @apply card transition hover:border-accent/30 hover:shadow-glow; }
+  .pill { @apply inline-flex items-center rounded-full border border-line px-2.5 py-1 text-[11px] uppercase tracking-[0.14em] text-muted; }
+  .label { @apply block text-sm text-muted mb-1.5; }
+  .input { @apply w-full rounded-md border border-line bg-[#0e1318] px-3.5 py-2.5 text-sm text-text placeholder:text-muted/60 outline-none focus:border-accent/60 focus:ring-1 focus:ring-accent/30; }
+  .muted { @apply text-muted; }
+  .section-title { @apply font-display text-2xl md:text-3xl font-semibold tracking-tight; }
+}

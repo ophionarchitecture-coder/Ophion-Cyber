@@ -1,0 +1,14 @@
+.venv/
+var/
+__pycache__/
+.pytest_cache/
+node_modules/
+.next/
+.env
+.env.local
+*.db
+*.db-shm
+*.db-wal
+apps/api/.venv/
+_fix.py
+apps/api/scripts_fetch_metadata.py

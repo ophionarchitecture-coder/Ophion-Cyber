@@ -1,0 +1,9 @@
+DROP INDEX IF EXISTS idx_lab_instance_events_instance;
+DROP INDEX IF EXISTS idx_lab_instances_status;
+DROP INDEX IF EXISTS idx_lab_instances_app;
+DROP INDEX IF EXISTS idx_lab_instances_user;
+DROP TABLE IF EXISTS lab_instance_events;
+DROP TABLE IF EXISTS lab_instances;
+DROP INDEX IF EXISTS idx_upstream_applications_category;
+DROP INDEX IF EXISTS idx_upstream_applications_status;
+DROP TABLE IF EXISTS upstream_applications;

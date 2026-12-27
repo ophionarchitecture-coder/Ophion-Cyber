@@ -1,0 +1,38 @@
+services:
+  - type: web
+    name: ophion-api
+    runtime: python
+    rootDir: apps/api
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m uvicorn ophion_api.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: OPHION_ENV
+        value: production
+      - key: OPHION_COOKIE_SECURE
+        value: "true"
+      - key: OPHION_SEED_CATALOG
+        value: "true"
+      - key: OPHION_LAB_RUNNER
+        value: disabled
+      - key: OPHION_LAB_RUNNER_VERIFIED
+        value: "false"
+      - key: OPHION_ALLOWED_ORIGINS
+        sync: false
+      - key: OPHION_DATABASE_PATH
+        value: /var/data/ophion.db
+      - key: OPHION_EVIDENCE_DIR
+        value: /var/data/evidence
+    disk:
+      name: ophion-data
+      mountPath: /var/data
+      sizeGB: 1
+
+  - type: web
+    name: ophion-web
+    runtime: node
+    rootDir: apps/web
+    buildCommand: npm install && npm run build
+    startCommand: npm run start -- -p $PORT
+    envVars:
+      - key: OPHION_API_ORIGIN
+        sync: false

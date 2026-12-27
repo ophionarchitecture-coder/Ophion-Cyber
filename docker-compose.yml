@@ -1,0 +1,32 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    environment:
+      OPHION_ENV: production
+      OPHION_DATABASE_PATH: /data/ophion.db
+      OPHION_EVIDENCE_DIR: /data/evidence
+      OPHION_ALLOWED_ORIGINS: http://localhost:3000
+      OPHION_COOKIE_SECURE: "false"
+      OPHION_SEED_CATALOG: "true"
+      OPHION_LAB_RUNNER: disabled
+      OPHION_LAB_RUNNER_VERIFIED: "false"
+    volumes:
+      - ophion_data:/data
+    ports:
+      - "8000:8000"
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    environment:
+      OPHION_API_ORIGIN: http://api:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+
+volumes:
+  ophion_data:

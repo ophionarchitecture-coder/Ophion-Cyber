@@ -1,0 +1,222 @@
+﻿from __future__ import annotations
+
+import json
+from typing import Any
+
+from .utils import now_iso
+
+# Verified metadata sourced from official GitHub repositories/releases API on 2026-12-27.
+# Image digests and runtime scans are intentionally NOT fabricated.
+UPSTREAM_APPS: list[dict[str, Any]] = [
+    {
+        "id": "app-juice-shop",
+        "slug": "owasp-juice-shop",
+        "name": "OWASP Juice Shop",
+        "upstream_owner": "juice-shop",
+        "upstream_repo_url": "https://github.com/juice-shop/juice-shop",
+        "upstream_repo": "juice-shop/juice-shop",
+        "description": "OWASP Juice Shop is a deliberately insecure modern web application maintained by the OWASP Juice Shop project. OPHION uses it as an upstream training target; OPHION-authored challenges, evidence, and scoring are layered on top and are distinct from the upstream project.",
+        "category": "Web Application Security",
+        "categories": [
+            "Web Application Security",
+            "Authentication and Authorization",
+            "SQL Injection",
+            "Cross-Site Scripting",
+            "Access Control",
+            "Business Logic",
+        ],
+        "difficulty": "beginner-to-advanced",
+        "skills": ["Web exploitation fundamentals", "Input validation analysis", "Access-control testing", "Session and auth testing", "Secure remediation reasoning"],
+        "learning_objectives": [
+            "Identify and validate common web application weaknesses in an authorized lab.",
+            "Explain business impact and remediation for discovered issues.",
+            "Produce evidence-quality findings instead of screenshot-only claims.",
+        ],
+        "available_exercises": [
+            {"title": "Input handling and injection basics", "summary": "OPHION-authored starter exercise mapped to Juice Shop's intentionally vulnerable web flows.", "difficulty": "foundation"},
+            {"title": "Broken access control investigation", "summary": "OPHION-authored exercise focused on authorization boundaries and evidence capture.", "difficulty": "intermediate"},
+            {"title": "Client-side trust and business-logic abuse", "summary": "OPHION-authored exercise for logic flaws with remediation reporting.", "difficulty": "intermediate"},
+        ],
+        "estimated_duration_minutes": 90,
+        "documentation_url": "https://help.owasp-juice.shop/",
+        "official_setup_url": "https://github.com/juice-shop/juice-shop#docker-container",
+        "license_spdx": "MIT",
+        "license_name": "MIT License",
+        "attribution_note": "OWASP Juice Shop is an upstream OWASP project. OPHION does not claim ownership. Upstream copyright/licence notices must be preserved.",
+        "pinned_release": "v20.5.0",
+        "pinned_commit": "ab1f9935be5aaaaab0e9f9cfe5daf6f237764f23",
+        "pinned_commit_date": "2026-11-28T22:17:49Z",
+        "image_reference": "bkimminich/juice-shop:v20.5.0",
+        "image_digest": "",
+        "source_verification_status": "metadata_verified",
+        "sbom_status": "not_generated",
+        "scan_status": "not_scanned",
+        "deployment_mode": "docker_compose",
+        "default_port": 3000,
+        "status": "catalog_only",
+        "launch_enabled": 0,
+        "availability_note": "Registry metadata verified against the official upstream release. Launch is disabled until an isolated lab runner is configured and a safe deployment is verified. Do not expose this vulnerable app to the public internet.",
+    },
+    {
+        "id": "app-crapi",
+        "slug": "owasp-crapi",
+        "name": "OWASP crAPI",
+        "upstream_owner": "OWASP",
+        "upstream_repo_url": "https://github.com/OWASP/crAPI",
+        "upstream_repo": "OWASP/crAPI",
+        "description": "OWASP crAPI (completely ridiculous API) is a deliberately vulnerable API application maintained by OWASP. OPHION uses it as an upstream API-security training target with OPHION-authored challenges and evidence requirements.",
+        "category": "API Security",
+        "categories": [
+            "API Security",
+            "Authentication and Authorization",
+            "Access Control",
+            "Business Logic",
+        ],
+        "difficulty": "intermediate",
+        "skills": ["API enumeration", "Object-level authorization testing", "Auth/session analysis", "Business-logic testing", "API remediation reporting"],
+        "learning_objectives": [
+            "Test API authorization and object access controls in an authorized lab.",
+            "Document API abuse paths with reproducible evidence.",
+            "Map findings to remediation and secure API design principles.",
+        ],
+        "available_exercises": [
+            {"title": "API surface mapping", "summary": "OPHION-authored exercise for discovering and documenting API attack surface.", "difficulty": "foundation"},
+            {"title": "Object authorization review", "summary": "OPHION-authored BOLA/BFLA-style authorization exercise with evidence requirements.", "difficulty": "intermediate"},
+            {"title": "Business-logic abuse path", "summary": "OPHION-authored exercise focused on safe abuse-path analysis and remediation.", "difficulty": "advanced"},
+        ],
+        "estimated_duration_minutes": 120,
+        "documentation_url": "https://github.com/OWASP/crAPI",
+        "official_setup_url": "https://github.com/OWASP/crAPI/blob/develop/docs/setup.md",
+        "license_spdx": "Apache-2.0",
+        "license_name": "Apache License 2.0",
+        "attribution_note": "OWASP crAPI is an upstream OWASP project licensed under Apache-2.0. Preserve licence and NOTICE obligations when redistributing.",
+        "pinned_release": "v1.1.6",
+        "pinned_commit": "700f03d12a392d9e408260b4beae72ed02a4a1a4",
+        "pinned_commit_date": "2025-09-22T14:58:30Z",
+        "image_reference": "official crAPI compose deployment (multi-service; see setup.md)",
+        "image_digest": "",
+        "source_verification_status": "metadata_verified",
+        "sbom_status": "not_generated",
+        "scan_status": "not_scanned",
+        "deployment_mode": "docker_compose",
+        "default_port": 8888,
+        "status": "catalog_only",
+        "launch_enabled": 0,
+        "availability_note": "Registry metadata verified against the official upstream release. crAPI is multi-service; launch is disabled until an isolated compose runner and private networking are verified.",
+    },
+    {
+        "id": "app-webgoat",
+        "slug": "owasp-webgoat",
+        "name": "OWASP WebGoat",
+        "upstream_owner": "WebGoat",
+        "upstream_repo_url": "https://github.com/WebGoat/WebGoat",
+        "upstream_repo": "WebGoat/WebGoat",
+        "description": "OWASP WebGoat is a deliberately insecure application maintained by the WebGoat project, used for hands-on web security lessons. OPHION registers it as an upstream training target and keeps OPHION-authored scoring/evidence separate from upstream lesson completion.",
+        "category": "Web Application Security",
+        "categories": [
+            "Web Application Security",
+            "Authentication and Authorization",
+            "SQL Injection",
+            "Cross-Site Scripting",
+            "Access Control",
+        ],
+        "difficulty": "beginner-to-intermediate",
+        "skills": ["Web security fundamentals", "Injection awareness", "Auth/access-control testing", "Secure coding remediation concepts"],
+        "learning_objectives": [
+            "Practice web security concepts against an intentionally vulnerable application.",
+            "Capture evidence and explain root cause/remediation in OPHION submissions.",
+        ],
+        "available_exercises": [
+            {"title": "Authentication and session basics", "summary": "OPHION-authored exercise aligned to WebGoat lesson areas; completion recorded by OPHION evidence.", "difficulty": "foundation"},
+            {"title": "Injection fundamentals", "summary": "OPHION-authored evidence-backed exercise for injection concepts.", "difficulty": "foundation"},
+            {"title": "Access-control flaws", "summary": "OPHION-authored exercise for authorization weaknesses and remediation.", "difficulty": "intermediate"},
+        ],
+        "estimated_duration_minutes": 90,
+        "documentation_url": "https://owasp.org/www-project-webgoat/",
+        "official_setup_url": "https://github.com/WebGoat/WebGoat#run-instructions",
+        "license_spdx": "NOASSERTION",
+        "license_name": "Other (see upstream repository license file; manual review required before redistribution)",
+        "attribution_note": "WebGoat/WebWolf is an upstream project. OPHION records it as a reference integration; do not redistribute upstream materials beyond licence allowances. Licence requires manual review.",
+        "pinned_release": "v2026.5",
+        "pinned_commit": "7e198f39189f33e1912f7cbb60e24e42635ca06a",
+        "pinned_commit_date": "2026-10-12T06:38:02Z",
+        "image_reference": "webgoat/webgoat:v2026.5 (verify digest before launch)",
+        "image_digest": "",
+        "source_verification_status": "metadata_verified",
+        "sbom_status": "not_generated",
+        "scan_status": "not_scanned",
+        "deployment_mode": "docker_compose",
+        "default_port": 8080,
+        "status": "catalog_only",
+        "launch_enabled": 0,
+        "availability_note": "Registry metadata verified. Upstream licence is marked 'Other/NOASSERTION' by GitHub API and needs manual review before redistribution. Launch disabled until isolated runner and licence review are complete.",
+    },
+    {
+        "id": "app-dvwa",
+        "slug": "dvwa",
+        "name": "Damn Vulnerable Web Application (DVWA)",
+        "upstream_owner": "digininja",
+        "upstream_repo_url": "https://github.com/digininja/DVWA",
+        "upstream_repo": "digininja/DVWA",
+        "description": "DVWA is a deliberately vulnerable PHP/MySQL web application. OPHION lists it as an investigated upstream target; it is not enabled for launch in this alpha.",
+        "category": "Web Application Security",
+        "categories": ["Web Application Security", "SQL Injection", "Cross-Site Scripting", "Authentication and Authorization"],
+        "difficulty": "beginner",
+        "skills": ["Basic web exploitation concepts", "Input validation weaknesses", "Auth weaknesses"],
+        "learning_objectives": ["Understand common web vulnerability classes in an authorized lab."],
+        "available_exercises": [
+            {"title": "Classic web vulnerability walkthrough", "summary": "Planned OPHION-authored exercise set; not launchable in this alpha.", "difficulty": "foundation"},
+        ],
+        "estimated_duration_minutes": 60,
+        "documentation_url": "https://github.com/digininja/DVWA",
+        "official_setup_url": "https://github.com/digininja/DVWA#installation",
+        "license_spdx": "GPL-3.0",
+        "license_name": "GNU General Public License v3.0",
+        "attribution_note": "DVWA is GPL-3.0. Source/notice obligations apply to redistribution; OPHION keeps it as a reference registry entry in this alpha.",
+        "pinned_release": "2.5",
+        "pinned_commit": "a96943dc1f52f390ee5df72144660636c4b7dd06",
+        "pinned_commit_date": "2025-01-29T10:15:21Z",
+        "image_reference": "ghcr.io/digininja/dvwa:latest (pin digest before use)",
+        "image_digest": "",
+        "source_verification_status": "metadata_verified",
+        "sbom_status": "not_generated",
+        "scan_status": "not_scanned",
+        "deployment_mode": "docker_compose",
+        "default_port": 80,
+        "status": "catalog_only",
+        "launch_enabled": 0,
+        "availability_note": "Investigated/reference only. Not enabled for launch. GPL obligations and image digest must be reviewed before any deployment.",
+    },
+]
+
+
+def seed_upstream_apps(conn) -> int:
+    existing = conn.execute("SELECT COUNT(*) AS c FROM upstream_applications").fetchone()["c"]
+    if existing:
+        return 0
+    now = now_iso()
+    for app in UPSTREAM_APPS:
+        conn.execute(
+            """
+            INSERT INTO upstream_applications (
+                id, slug, name, upstream_owner, upstream_repo_url, upstream_repo, description, category,
+                categories_json, difficulty, skills_json, learning_objectives_json, available_exercises_json,
+                estimated_duration_minutes, documentation_url, official_setup_url, license_spdx, license_name,
+                attribution_note, pinned_release, pinned_commit, pinned_commit_date, image_reference, image_digest,
+                source_verification_status, sbom_status, scan_status, deployment_mode, default_port, status,
+                launch_enabled, availability_note, created_at, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                app["id"], app["slug"], app["name"], app["upstream_owner"], app["upstream_repo_url"], app["upstream_repo"],
+                app["description"], app["category"], json.dumps(app["categories"]), app["difficulty"], json.dumps(app["skills"]),
+                json.dumps(app["learning_objectives"]), json.dumps(app["available_exercises"]), app["estimated_duration_minutes"],
+                app["documentation_url"], app["official_setup_url"], app["license_spdx"], app["license_name"], app["attribution_note"],
+                app["pinned_release"], app["pinned_commit"], app["pinned_commit_date"], app["image_reference"], app["image_digest"],
+                app["source_verification_status"], app["sbom_status"], app["scan_status"], app["deployment_mode"], app["default_port"],
+                app["status"], app["launch_enabled"], app["availability_note"], now, now,
+            ),
+        )
+    conn.commit()
+    return len(UPSTREAM_APPS)
+
