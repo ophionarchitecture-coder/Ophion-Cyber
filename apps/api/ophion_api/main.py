@@ -13,7 +13,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .audit import write_audit
 from .config import settings
-from .db import connect
+from .db import connect, describe_database, database_backend
 from .errors import ProblemError, problem_response
 from .migrations import applied_migrations, apply_migrations
 from .routers import admin, assessments, auth, catalog, evidence, intelligence, me, notifications, team
@@ -21,6 +21,7 @@ from .routers import training
 from .security import audit_denied, client_ip, constant_time_equal, find_session, hash_token
 from .seed import seed_catalog
 from .upstream_apps import seed_upstream_apps
+from .cli import bootstrap_from_env
 from .utils import now_iso
 
 logger = logging.getLogger("ophion.api")
@@ -226,19 +227,39 @@ async def unhandled_error_handler(request: Request, exc: Exception):
 
 
 @app.get("/api/v1/health", tags=["system"])
-def health() -> dict:
-    conn = connect()
+def health():
     try:
-        migrations = applied_migrations(conn)
-    finally:
-        conn.close()
-    return {
-        "status": "ok",
+        db = describe_database()
+    except Exception as exc:
+        return JSONResponse(status_code=503, content={
+            "status": "degraded",
+            "service": "ophion-api",
+            "environment": settings.environment,
+            "database": {
+                "backend": database_backend().get("backend") if "database_backend" in globals() else "unknown",
+                "durable": False,
+                "remote": bool(settings.database_url),
+                "connected": False,
+                "error": type(exc).__name__,
+            },
+            "migrations_applied": 0,
+            "time": now_iso(),
+        })
+    payload = {
+        "status": "ok" if db.get("connected") else "degraded",
         "service": "ophion-api",
         "environment": settings.environment,
-        "migrations_applied": len(migrations),
+        "database": {
+            "backend": db.get("backend"),
+            "durable": db.get("durable"),
+            "remote": db.get("remote"),
+            "connected": db.get("connected"),
+        },
+        "migrations_applied": db.get("migrations_applied", 0),
         "time": now_iso(),
     }
+    status = 200 if payload["status"] == "ok" else 503
+    return JSONResponse(status_code=status, content=payload)
 
 
 for router_module in (catalog, training, auth, me, assessments, evidence, intelligence, notifications, team, admin):

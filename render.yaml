@@ -34,6 +34,8 @@
         sync: false
       - key: OPHION_DATABASE_AUTH_TOKEN
         sync: false
+      - key: OPHION_DATABASE_PATH
+        value: /tmp/ophion-replica.db
       - key: OPHION_BOOTSTRAP_ADMIN_EMAIL
         sync: false
       - key: OPHION_BOOTSTRAP_ADMIN_PASSWORD

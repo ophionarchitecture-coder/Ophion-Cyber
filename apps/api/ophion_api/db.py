@@ -129,12 +129,53 @@ def _is_remote_libsql(url: str) -> bool:
     return u.startswith("libsql://") or u.startswith("https://") or u.startswith("http://")
 
 
+def database_backend() -> dict[str, Any]:
+    url = settings.database_url
+    if url and _is_remote_libsql(url):
+        return {"backend": "turso-libsql", "durable": True, "remote": True, "local_fallback": False}
+    if url:
+        return {"backend": "libsql-local", "durable": False, "remote": False, "local_fallback": False}
+    return {"backend": "sqlite-local", "durable": False, "remote": False, "local_fallback": True}
+
+
+def describe_database() -> dict[str, Any]:
+    info = database_backend()
+    conn = connect()
+    try:
+        conn.execute("SELECT 1").fetchone()
+        migrations = conn.execute("SELECT COUNT(*) AS c FROM schema_migrations").fetchone()
+        migrations_applied = int(migrations["c"]) if migrations else 0
+        info["connected"] = True
+        info["migrations_applied"] = migrations_applied
+    finally:
+        conn.close()
+    return info
+
+
+def validate_database_config() -> None:
+    if settings.environment != "production":
+        return
+    if not settings.database_url:
+        raise RuntimeError(
+            "OPHION_DATABASE_URL is required in production. Local SQLite fallback is disabled."
+        )
+    if not _is_remote_libsql(settings.database_url):
+        raise RuntimeError(
+            "OPHION_DATABASE_URL must be a remote Turso/libSQL URL in production (libsql:// or https://)."
+        )
+    if not settings.database_auth_token:
+        raise RuntimeError(
+            "OPHION_DATABASE_AUTH_TOKEN is required in production when using Turso/libSQL."
+        )
+
+
 def connect(db_path: Path | None = None):
     """Return a DB connection.
 
     - If OPHION_DATABASE_URL is set (Turso/libSQL), uses libsql embedded replica (durable).
     - Otherwise uses local sqlite3 file (development/default).
     """
+    validate_database_config()
     url = settings.database_url
     if url:
         import libsql  # lazy import; required only when Turso/libSQL is configured
